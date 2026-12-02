@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- UBAH: judul di tab browser -->
+    <title>(ZIJFUADY x MEEUS) Jadwal Waktu Shalat &amp; Imsakiyah</title>
+    <!-- UBAH: jenis huruf (samakan dengan --disp, --body, --mono di style.css) -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Spectral:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- UBAH: nama website, subjudul -->
+    <header>
+      <div class="hero">
+        <h1 class="main-title">
+          <span class="zijfuady">ZIJFUADY</span>
+          <span class="separator">×</span>
+          <span class="meeus">MEEUS</span>
+        </h1>
+        <p class="sub">
+          Awal Waktu Shalat dan Imsakiyah : ZIJFUADY x MEEUS Merupakan Platform
+          Perhitungan Waktu Shalat dan Imsakiyah yang Mengkorelasikan Antara
+          Algoritma Buku Astronomical Algorithms karya Jean Meeus Dengan Metode
+          KEMENAG RI
+        </p>
+        <p class="meta" id="meta"></p>
+        <!-- GPS dan hitung mundur. Logikanya ada di script.js -->
+        <div class="live">
+          <div>
+            <span>Waktu sekarang (Real-time)</span>
+            <strong id="clock">--:--:--</strong>
+          </div>
+          <div>
+            <span id="nextName">Waktu Shalat berikutnya</span>
+            <strong id="countdown">--:--:--</strong>
+          </div>
+          <div class="gpsbox">
+            <button id="gps">Gunakan Lokasi Saat Ini (GPS)</button>
+            <span id="gpsStatus" role="status"></span>
+          </div>
+        </div>
+        <!-- Diagram tinggi matahari -->
+        <svg
+          id="sun"
+          viewBox="0 0 1000 230"
+          role="img"
+          aria-label="Diagram tinggi matahari sepanjang hari beserta waktu shalat"
+        ></svg>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- Pilihan tanggal -->
+      <div class="controls">
+        <label
+          >Tanggal<input
+            type="date"
+            id="date"
+            min="1900-01-01"
+            max="2100-12-31"
+        /></label>
+        <button id="prev">Hari sebelumnya</button
+        ><button id="next">Hari berikutnya</button
+        ><button id="today">Hari ini</button>
+      </div>
+      <!-- UBAH: nama tab (jangan ubah data-t) -->
+      <nav role="tablist">
+        <button role="tab" data-t="harian">Waktu Shalat Harian</button>
+        <button role="tab" data-t="imsakiyah">Jadwal Imsakiyah</button>
+        <button role="tab" data-t="perhitungan">Data Perhitungan</button>
+        <button role="tab" data-t="koordinat">Data Koordinat</button>
+      </nav>
+
+      <!-- Bagian 1: waktu shalat harian -->
+      <section id="harian">
+        <h2 id="hTitle"></h2>
+        <p class="note" id="hNote"></p>
+        <ul class="times" id="times"></ul>
+      </section>
+
+      <!-- Bagian 2: jadwal imsakiyah -->
+      <section id="imsakiyah" hidden>
+        <h2 id="iTitle"></h2>
+        <div class="controls">
+          <label
+            >Periode<select id="period">
+              <option value="month">Bulan dari tanggal terpilih</option>
+              <option value="ramadan">Ramadan 1448 H (perkiraan)</option>
+            </select></label
+          >
+          <button id="copy">Salin tabel</button>
+          <button data-unduh="pdf">Unduh PDF</button>
+          <button data-unduh="jpg">Unduh JPG</button>
+          <button data-unduh="png">Unduh PNG</button>
+          <button data-unduh="csv">Unduh Excel (CSV)</button>
+          <span id="copied" role="status"></span>
+        </div>
+        <p class="note" id="iNote"></p>
+        <div class="scroll"><table id="tbl"></table></div>
+      </section>
+
+      <!-- Bagian 3: data perhitungan -->
+      <section id="perhitungan" hidden>
+        <h2>Data Perhitungan</h2>
+        <p class="note" id="pNote"></p>
+        <div class="grid" id="calc"></div>
+      </section>
+
+      <!-- Bagian 4: data koordinat -->
+      <section id="koordinat" hidden>
+        <h2>Data Koordinat</h2>
+        <p class="note">
+          Isi dalam derajat desimal. Lintang selatan bernilai negatif, Lintang
+          Utara Bernilai positif, dan Bujur timur bernilai positif, sedangkan
+          bujur barat bernilai negatif. Jika tidak yakin, gunakan tombol GPS
+          untuk mendeteksi lokasi.
+        </p>
+        <div class="form">
+          <label>Pilih kota<select id="city"></select></label>
+          <label>Nama lokasi<input id="name" maxlength="60" /></label>
+          <label>Lintang<input id="lat" type="number" step="any" /></label>
+          <label>Bujur<input id="lon" type="number" step="any" /></label>
+          <label
+            >Zona waktu<select id="zone">
+              <option value="auto">Otomatis menurut bujur</option>
+              <option value="7">WIB (UTC+7)</option>
+              <option value="8">WITA (UTC+8)</option>
+              <option value="9">WIT (UTC+9)</option>
+            </select></label
+          >
+        </div>
+        <div class="err" id="err" role="alert"></div>
+        <div class="box">
+          <h3>Koordinat yang dipakai</h3>
+          <dl id="coord"></dl>
+        </div>
+      </section>
+    </main>
+
+    <!-- UBAH: tulisan dukungan OLIA -->
+    <footer class="wrap">
+      <p>Supported by OLIA</p>
+      <small>Observer and Librarian Indonesian Astronomers</small>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
